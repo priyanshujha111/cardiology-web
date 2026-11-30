@@ -4,12 +4,13 @@ import CoursesButton from './CoursesButton.jsx'
 import { COURSE_DISCLAIMER_BODY, COURSE_DISCLAIMER_LABEL } from '../constants/disclaimer.js'
 import { EMAIL, EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF } from '../data/contactInfo.js'
 import { socialLinks } from '../data/socialLinks.js'
+import { coursesPath } from '../config/courseTypes.js'
 
 // Same logo the Navbar uses; falls back to the "MGA" box if it fails to load
 const LOGO_URL = 'https://medicalglobalacademy.com/wp-content/uploads/2026/08/logo_new.png'
 
-// `type` must match the Courses page filter values (the API's own types)
-const coursesOfType = (type) => `/courses?type=${encodeURIComponent(type)}`
+// `type` must match the Courses page filter values (the API's own types) -> /courses/<slug>
+const coursesOfType = coursesPath
 
 const linkGroups = [
   {

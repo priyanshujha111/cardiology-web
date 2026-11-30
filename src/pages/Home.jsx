@@ -19,12 +19,34 @@ const stats = [
   { value: 89, suffix: '%', label: 'Success Rate' },
 ]
 
+// "Our Hospital Partners": names only, shown in this order. Add or remove names here.
 const hospitals = [
-  'Medanta',
-  'Fortis',
-  'Manipal Hospitals',
-  'Jeeban Suraksha Hospital',
-  'Max Hospital',
+  'Adarsh Hospital',
+  'Arias Hospital (Maternity Hospital)',
+  'Criticare Hospital',
+  'Curasia Hospital',
+  'Dhanashree Hospital',
+  'Divine Heart Hospital',
+  'EMM Hospital & Research Centre',
+  'Fauziya Hospital',
+  'IK Hospital',
+  'Kurla Nursing Home',
+  'Lunge Multi Speciality Hospital',
+  'Mathan Hospital',
+  'Matoshree Hospital',
+  'Medinity Hospital',
+  'Meitra Hospital',
+  'Noida International Institute of Medical Sciences',
+  'Palm View Elite Health',
+  'Pushpagiri Institute of Medical Sciences & Research Centre',
+  'Radha Krishna Hospital',
+  'Shivam Hospital',
+  'Silver Streak Super Speciality Hospital',
+  'Sparsh Hospital',
+  'TSS Shripad Hegde Kadave Institute of Medical Science',
+  'Under the Layers Clinic',
+  'Vennela Hospital',
+  'Vijaya Diagnostics',
 ]
 
 // Public verification pages; every CPD / ACTD badge on this page links to these
@@ -199,14 +221,14 @@ function AccreditationCard({ item, onError }) {
       aria-label={`${item.title}: verify on the official website (opens in a new tab)`}
       className="group relative block aspect-[3/2] w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_18px_rgba(22,39,74,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#c9a24a] hover:shadow-[0_14px_32px_rgba(22,39,74,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16274a]/40"
     >
-      <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-2'}>
+      <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-1.5'}>
         <ProtectedImage
           src={item.src}
           alt={item.alt}
           loading="lazy"
           decoding="async"
           onError={() => onError(item.src)}
-          className={isLogo ? 'h-auto max-h-[75%] w-auto max-w-[85%] object-contain' : 'h-full w-full object-contain'}
+          className={isLogo ? 'h-auto max-h-[85%] w-auto max-w-[90%] object-contain' : 'h-full w-full object-contain'}
         />
       </span>
       {/* External-link cue: on hover/focus for mouse users, always visible on touch screens (no hover there). */}
@@ -243,7 +265,7 @@ function AccreditationSection() {
           </h2>
         </div>
 
-        <div className="mx-auto grid max-w-4xl grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
             <AccreditationCard key={item.src} item={item} onError={markFailed} />
           ))}
@@ -464,6 +486,32 @@ function TestimonialsMarquee() {
 const cardClass =
   'flex flex-col bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow'
 
+// Course image from the API (same `image` field and object-cover rendering as the Courses page).
+// If the API has no image or the URL fails to load, a branded gradient with the title shows instead.
+function TrendingCourseImage({ src, title }) {
+  const [failed, setFailed] = useState(false)
+  const showImage = Boolean(src) && !failed
+
+  return (
+    <div className="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-[#16274a] to-[#1d3563]">
+      {showImage ? (
+        <img
+          src={src}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center p-6 text-center">
+          <span className={`${serif} text-lg font-bold text-[#c9a24a] line-clamp-2`}>{title}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Live API data picked by slug; badges and fallback descriptions come from courses.js.
 // Courses that fail to load or aren't found are skipped, and the section hides if none load.
 function TrendingCourses() {
@@ -484,6 +532,7 @@ function TrendingCourses() {
                 ...item,
                 title: course.title,
                 fee: course.fee,
+                image: course.image, // same API field the Courses page renders
                 description: course.description || item.description || '',
               },
             ]
@@ -514,6 +563,7 @@ function TrendingCourses() {
           {cards === null
             ? trendingCourses.map((item) => (
                 <div key={item.slug} aria-hidden="true" className={`${cardClass} animate-pulse`}>
+                  <div className="aspect-[16/9] bg-slate-100" />
                   <div className="h-2 bg-slate-200" />
                   <div className="flex flex-1 flex-col p-6">
                     <div className="h-6 w-20 rounded-full bg-slate-200" />
@@ -536,6 +586,7 @@ function TrendingCourses() {
               ))
             : cards.map((course) => (
                 <div key={course.slug} className={cardClass}>
+                  <TrendingCourseImage src={course.image} title={course.title} />
                   <div className="h-2 bg-gradient-to-r from-[#16274a] to-[#c9a24a]" />
                   <div className="flex flex-1 flex-col p-6">
                     <span
@@ -771,22 +822,36 @@ function Home() {
       </section>
 
       {/* 5. Hospital partners */}
-      <section className="bg-white py-14 border-y border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <p className="text-center text-xs uppercase tracking-[0.25em] text-slate-500 font-semibold mb-8">
-            Our Hospital Partners
+      <section aria-labelledby="hospital-partners" className="bg-white py-16 md:py-20 border-y border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-10 md:mb-12 text-center">
+          <h2 id="hospital-partners" className={`${serif} text-3xl font-bold text-[#0a1428] md:text-5xl`}>
+            Our <span className="italic text-[#c9a24a]">Hospital Partners</span>
+          </h2>
+          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#c9a24a]" />
+          <p className="mx-auto mt-5 max-w-2xl leading-relaxed text-slate-500">
+            Trusted by {hospitals.length}+ hospitals across India
           </p>
         </div>
-        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
-            {[...hospitals, ...hospitals, ...hospitals, ...hospitals].map((name, i) => (
-              <span
-                key={`${name}-${i}`}
-                aria-hidden={i >= hospitals.length}
-                className={`${serif} shrink-0 whitespace-nowrap px-8 md:px-12 text-lg md:text-xl font-bold text-[#16274a]/70 hover:text-[#16274a] transition-colors`}
-              >
-                {name}
-              </span>
+        {/* Seamless loop: the track holds exactly two identical copies and the `marquee` keyframe
+            moves it by -50%, so the end of copy 1 lines up with the start of copy 2 (no gap/jump).
+            Each name carries its own equal padding, so spacing at the seam matches everywhere else.
+            Duration scales with the list (~7s per name) to keep the speed slow and readable. */}
+        <div className="group/hospitals overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div
+            className="flex w-max animate-marquee group-hover/hospitals:[animation-play-state:paused] motion-reduce:animate-none"
+            style={{ animationDuration: `${hospitals.length * 7}s` }}
+          >
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0">
+                {hospitals.map((name) => (
+                  <li
+                    key={name}
+                    className={`${serif} shrink-0 whitespace-nowrap px-8 md:px-12 text-lg md:text-xl font-bold text-[#16274a]/70 hover:text-[#16274a] transition-colors`}
+                  >
+                    {name}
+                  </li>
+                ))}
+              </ul>
             ))}
           </div>
         </div>

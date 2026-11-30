@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { loadCardiologyCourses, useCourseDetails } from '../data/courseApi.js'
 import {
   getLearningMethods,
@@ -7,8 +7,8 @@ import {
   hasLiveAndRecorded,
 } from '../data/courseHighlights.js'
 import FaqSection from '../components/FaqSection.jsx'
-import NotFoundPage from './NotFoundPage.jsx'
 import { courseFallbackFaqs } from '../data/faqs.js'
+import { slugify } from '../utils/slugify.js'
 
 const serif = "font-['Playfair_Display',serif]"
 // Same action as the Home hero's "Talk to Counsellor" button
@@ -337,7 +337,7 @@ function CourseView({ course, related }) {
   const paragraphs = toParagraphs(course.description)
   const topics = getTopics(course)
   const methods = getLearningMethods(course)
-  const { details, status: detailsStatus, retry: retryDetails } = useCourseDetails(course.slug)
+  const { details, status: detailsStatus, retry: retryDetails } = useCourseDetails(course.apiSlug || course.slug)
 
   // Home's "Enroll Now" links here with #enroll. CourseView only mounts once the
   // course has loaded, so this runs after App's ScrollToTop and the card exists.
@@ -657,6 +657,7 @@ function StatusMessage({ title, children }) {
 
 function CourseDetail() {
   const { slug } = useParams()
+  const { search, hash } = useLocation()
   const [courses, setCourses] = useState([])
   const [status, setStatus] = useState('loading') // loading | ready | error
 
@@ -696,15 +697,15 @@ function CourseDetail() {
     )
   }
 
-  const course = courses.find((c) => c.slug === slug)
+  // Also accepts non-canonical spellings (/courses/PG-Diploma-in-Cardiology)
+  const course = courses.find((c) => c.slug === slug) ?? courses.find((c) => c.slug === slugify(slug))
 
-  if (!course) {
-    return (
-      <NotFoundPage
-        title="Course not found"
-        message="This course may have been moved or is no longer available."
-      />
-    )
+  // Unknown slug (e.g. /courses/abc): fall back to all courses
+  if (!course) return <Navigate to="/courses" replace />
+
+  // Redirect to the canonical lowercase-hyphenated URL
+  if (course.slug !== slug) {
+    return <Navigate to={{ pathname: `/courses/${course.slug}`, search, hash }} replace />
   }
 
   const related = courses

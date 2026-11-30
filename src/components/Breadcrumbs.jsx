@@ -1,13 +1,8 @@
 import { useContext, useEffect, useMemo, useState } from 'react'
-import { Link, matchPath, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, matchPath, useLocation } from 'react-router-dom'
 import { ChevronRight, Home } from 'lucide-react'
-import {
-  SITE_URL,
-  breadcrumbRoutes,
-  courseTypeLabels,
-  hiddenPaths,
-  notFoundRoute,
-} from '../config/breadcrumbs.js'
+import { SITE_URL, breadcrumbRoutes, hiddenPaths, notFoundRoute } from '../config/breadcrumbs.js'
+import { courseTypeFromSlug } from '../config/courseTypes.js'
 import { loadCardiologyCourses } from '../data/courseApi.js'
 import { getDoctorById } from '../data/doctors.js'
 import { BreadcrumbContext } from '../hooks/useBreadcrumbLabel.js'
@@ -30,6 +25,11 @@ function titleFromSlug(slug = '') {
 }
 
 function matchRoute(pathname) {
+  // /courses/fellowship etc. are the Courses page with a type filter, not a course
+  const typeMatch = matchPath({ path: '/courses/:slug', end: true }, pathname)
+  const courseType = courseTypeFromSlug(typeMatch?.params.slug)
+  if (courseType) return { route: routesByPath.get('/courses'), params: {}, courseType }
+
   for (const route of breadcrumbRoutes) {
     const match = matchPath({ path: route.path, end: true }, pathname)
     if (match) return { route, params: match.params }
@@ -69,11 +69,10 @@ function useCourseTitle(slug) {
  */
 function Breadcrumbs({ currentLabel }) {
   const { pathname } = useLocation()
-  const [searchParams] = useSearchParams()
   const { override } = useContext(BreadcrumbContext)
 
   const hidden = hiddenPaths.some((p) => matchPath({ path: p, end: true }, pathname))
-  const { route, params } = matchRoute(pathname)
+  const { route, params, courseType } = matchRoute(pathname)
   const courseTitle = useCourseTitle(route.dynamic === 'course' ? params.slug : undefined)
 
   // Label for the current route, plus whether it is a "not found" view
@@ -93,16 +92,13 @@ function Breadcrumbs({ currentLabel }) {
   }
 
   // Walk up the parents: [Home, …, current]
-  const items = [{ label, to: pathname }]
+  const items = [{ label, to: courseType ? route.path : pathname }]
   for (let parent = routesByPath.get(route.parent); parent; parent = routesByPath.get(parent.parent)) {
     items.unshift({ label: parent.label, to: parent.path })
   }
 
-  // /courses?type=Fellowship -> Home > Courses > Fellowship
-  const type = searchParams.get('type')
-  if (route.path === '/courses' && courseTypeLabels[type]) {
-    items.push({ label: courseTypeLabels[type], to: `/courses?type=${encodeURIComponent(type)}` })
-  }
+  // /courses/fellowship -> Home > Courses > Fellowship
+  if (courseType) items.push({ label: courseType.label, to: pathname })
 
   const overrideLabel = currentLabel ?? (override?.pathname === pathname ? override.label : undefined)
   if (overrideLabel) items[items.length - 1] = { ...items[items.length - 1], label: overrideLabel }

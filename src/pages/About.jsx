@@ -100,6 +100,25 @@ const learningModes = [
   },
 ]
 
+// "Who Can Enroll" cards. icon = 24x24 stroke path, like the other icon lists above.
+const eligibility = [
+  {
+    title: 'NMC',
+    icon: 'M6 3v6a4 4 0 008 0V3 M10 13v3a5 5 0 0010 0v-2 M20 14a2 2 0 100-4 2 2 0 000 4z',
+    degrees: ['MBBS', 'MD', 'MS', 'DGO', 'DCH', 'DNB', 'DM', 'MCh'],
+  },
+  {
+    title: 'AYUSH',
+    icon: 'M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z M2 21c0-3 1.85-5.36 5.08-6',
+    degrees: ['BAMS', 'BHMS', 'BUMS'],
+  },
+  {
+    title: 'Dental',
+    icon: 'M12 5.5C10.5 4 8 3 6 4S3 8 4 11c.7 2 1 4 1.3 6.2.2 1.6.8 3.8 2.2 3.8 1.6 0 1.5-3 2-4.5.3-1 .8-1.5 2.5-1.5s2.2.5 2.5 1.5c.5 1.5.4 4.5 2 4.5 1.4 0 2-2.2 2.2-3.8.3-2.2.6-4.2 1.3-6.2 1-3 0-6-2-7s-4.5 0-6 1.5z',
+    degrees: ['BDS', 'MDS'],
+  },
+]
+
 function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   return (
     <svg
@@ -491,6 +510,75 @@ function About() {
                   <Icon path={m.icon} className="h-6 w-6" />
                 </span>
                 <span className="font-semibold text-[#0a1428]">{m.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5b. Eligibility: who can enroll */}
+      <section
+        aria-labelledby="who-can-enroll"
+        className="relative overflow-hidden bg-[#eef3f8] py-20 md:py-24"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(10,20,40,0.05)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)]"
+        />
+        <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
+          <div className="text-center">
+            <Eyebrow>Eligibility</Eyebrow>
+            <h2 id="who-can-enroll" className={`${serif} mt-5 text-3xl font-bold text-[#0a1428] md:text-5xl`}>
+              Who Can <span className="italic text-[#c9a24a]">Enroll</span>
+            </h2>
+            <GoldRule center />
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {eligibility.map((group, i) => (
+              <div
+                key={group.title}
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_6px_24px_rgba(10,20,40,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c9a24a] hover:shadow-[0_18px_44px_rgba(10,20,40,0.12)] ${
+                  i === eligibility.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''
+                }`}
+              >
+                {/* Navy header with icon and category */}
+                <div className="relative flex items-center gap-4 overflow-hidden bg-gradient-to-br from-[#0a1428] via-[#16274a] to-[#2b4a85] px-6 py-5 text-white">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_70%_90%_at_90%_10%,black,transparent)]"
+                  />
+                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#c9a24a]/15 text-[#c9a24a] ring-1 ring-[#c9a24a]/40 transition-all duration-300 group-hover:bg-[#c9a24a] group-hover:text-[#0a1428]">
+                    <Icon path={group.icon} className="h-6 w-6" />
+                  </span>
+                  <h3 className={`${serif} relative text-2xl font-bold`}>{group.title}</h3>
+                  <span
+                    aria-hidden="true"
+                    className={`${serif} pointer-events-none relative ml-auto select-none text-4xl font-bold leading-none text-white/10 transition-colors duration-300 group-hover:text-[#c9a24a]/40`}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+
+                {/* Qualifications */}
+                <ul aria-label={`${group.title} qualifications`} className="flex flex-1 flex-wrap content-start gap-2.5 p-6">
+                  {group.degrees.map((degree) => (
+                    <li
+                      key={degree}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#c9a24a]/30 bg-[#fdf8ed] px-3.5 py-1.5 text-sm font-semibold tracking-wide text-[#0a1428] transition-colors duration-300 hover:border-[#c9a24a] hover:bg-[#f8f0dc]"
+                    >
+                      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#c9a24a]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3 8.5l3.5 3.5 6.5-7" />
+                      </svg>
+                      {degree}
+                    </li>
+                  ))}
+                </ul>
+
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#0a1428] to-[#c9a24a] transition-transform duration-500 group-hover:scale-x-100"
+                />
               </div>
             ))}
           </div>

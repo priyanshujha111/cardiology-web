@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
 import Breadcrumbs, { BreadcrumbProvider } from './components/Breadcrumbs.jsx'
@@ -15,13 +15,51 @@ import PrivacyPage from './pages/PrivacyPage.jsx'
 import RefundPolicyPage from './pages/RefundPolicyPage.jsx'
 import SitemapPage from './pages/SitemapPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import { courseTypeFromSlug, findCourseType, isCoursesListingPath } from './config/courseTypes.js'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
+  const previous = useRef(pathname)
   useEffect(() => {
+    const from = previous.current
+    previous.current = pathname
+    // Switching Courses filters (/courses <-> /courses/fellowship) keeps the scroll position
+    if (from !== pathname && isCoursesListingPath(from) && isCoursesListingPath(pathname)) return
     window.scrollTo(0, 0)
   }, [pathname])
   return null
+}
+
+/**
+ * /courses and /courses/:slug share one route, so the Courses page stays mounted
+ * while the filter changes.
+ *   /courses                     -> all courses (old ?type=… links redirect to /courses/<type>)
+ *   /courses/fellowship etc.     -> Courses page filtered by type
+ *   /courses/Certificate         -> redirects to the lowercase /courses/certificate
+ *   /courses/<course-slug>       -> course detail (an unknown slug falls back to /courses)
+ */
+function CoursesRoute() {
+  const { slug } = useParams()
+  const { search } = useLocation()
+
+  if (!slug) {
+    const params = new URLSearchParams(search)
+    if (params.has('type')) {
+      const legacyType = findCourseType(params.get('type'))
+      params.delete('type')
+      const rest = params.toString()
+      const pathname = legacyType ? `/courses/${legacyType.slug}` : '/courses'
+      return <Navigate to={{ pathname, search: rest ? `?${rest}` : '' }} replace />
+    }
+    return <CoursesPage />
+  }
+
+  if (courseTypeFromSlug(slug)) return <CoursesPage />
+
+  const looseType = findCourseType(slug)
+  if (looseType) return <Navigate to={{ pathname: `/courses/${looseType.slug}`, search }} replace />
+
+  return <CourseDetail />
 }
 
 function App() {
@@ -35,8 +73,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/courses" element={<CoursesPage />} />
-        <Route path="/courses/:slug" element={<CourseDetail />} />
+        <Route path="/courses/:slug?" element={<CoursesRoute />} />
         <Route path="/doctors" element={<DoctorsPage />} />
         <Route path="/doctors/:id" element={<DoctorProfile />} />
         <Route path="/terms" element={<TermsPage />} />

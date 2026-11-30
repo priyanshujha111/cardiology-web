@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Info } from 'lucide-react'
 import { loadCardiologyCourses } from '../data/courseApi.js'
 import { COURSE_DISCLAIMER_BODY, COURSE_DISCLAIMER_LABEL } from '../constants/disclaimer.js'
 import CourseSearch, { HighlightText } from '../components/CourseSearch.jsx'
 import { useCourseSearch } from '../hooks/useCourseSearch.js'
+import { COURSE_TYPES, courseTypeFromSlug, coursesPath } from '../config/courseTypes.js'
 
 // Matches the API's own `type` values exactly — "Pg Diploma", not "PG Diploma".
-const filters = ['All', 'Fellowship', 'Pg Diploma', 'Certificate']
+const filters = ['All', ...COURSE_TYPES.map((t) => t.type)]
 
 // Offered when a search finds nothing (each matches several cardiology courses)
 const popularSearches = ['Cardiology', 'Echocardiography', 'Fellowship']
@@ -39,22 +40,18 @@ function truncate(text, max = 110) {
 }
 
 function CoursesPage() {
-  // The active filter lives in the URL (?type=Fellowship) so it can be linked
-  // to; a missing or unknown value falls back to "All"
-  const [searchParams, setSearchParams] = useSearchParams()
-  const typeParam = searchParams.get('type')
-  const activeFilter = filters.includes(typeParam) ? typeParam : 'All'
+  // The active filter lives in the URL path (/courses/fellowship) so it can be
+  // linked to, refreshed and navigated with back/forward; no segment (or an
+  // unknown one) is "All"
+  const { slug } = useParams()
+  const { search: locationSearch } = useLocation()
+  const navigate = useNavigate()
+  const activeFilter = courseTypeFromSlug(slug)?.type ?? 'All'
 
+  // A new history entry per filter, keeping the search text (?q=)
   const setActiveFilter = (filter) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (filter === 'All') next.delete('type')
-        else next.set('type', filter)
-        return next
-      },
-      { replace: true },
-    )
+    if (filter === activeFilter) return
+    navigate({ pathname: coursesPath(filter), search: locationSearch })
   }
 
   const [courses, setCourses] = useState([])

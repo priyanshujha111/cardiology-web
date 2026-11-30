@@ -24,6 +24,8 @@ export const breadcrumbRoutes = [
     tone: 'light',
     bg: 'bg-[#f8fafc]',
   },
+  // /courses/fellowship, /courses/pg-diploma, /courses/certificate are the Courses page
+  // with a filter (see src/config/courseTypes.js); Breadcrumbs.jsx handles them first
   { path: '/courses/:slug', dynamic: 'course', parent: '/courses', container: narrow, tone: 'dark' },
   {
     path: '/doctors',
@@ -55,13 +57,6 @@ export const notFoundRoute = {
   container: narrow,
   tone: 'dark',
   notFound: true,
-}
-
-// Labels for /courses?type=… (values are the API's own course types)
-export const courseTypeLabels = {
-  Fellowship: 'Fellowship',
-  'Pg Diploma': 'PG Diploma',
-  Certificate: 'Certificate',
 }
 
 // Routes where no breadcrumb is shown (Home, and /blog/* which redirects to Home)

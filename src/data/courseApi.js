@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { courseFaqs } from './faqs.js'
+import { slugify } from '../utils/slugify.js'
 
 const API_URL = 'https://24x7.medicalglobalacademy.com/api/course-list'
 const DETAILS_URL = 'https://24x7.medicalglobalacademy.com/api/course-details/'
@@ -53,7 +54,10 @@ function parseDepartments(raw) {
 function mapCourse(course) {
   return {
     id: course.id,
-    slug: course.slug,
+    // URL slug: always lowercase-hyphenated ("PG Diploma in Cardiology" -> "pg-diploma-in-cardiology")
+    slug: slugify(course.slug || course.name),
+    // The API's slug as sent, used to request this course's details
+    apiSlug: course.slug,
     title: course.name,
     courseType: course.type,
     specialty: course.category?.name || 'Cardiology',
