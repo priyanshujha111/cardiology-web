@@ -622,6 +622,14 @@ function TrendingCourses() {
                 </div>
               ))}
         </div>
+        <div className="mt-10 flex justify-center">
+          <Link
+            to="/courses"
+            className="rounded-md border border-[#16274a] px-8 py-3 text-center text-sm font-semibold text-[#16274a] hover:bg-[#16274a] hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a24a]"
+          >
+            View All Courses
+          </Link>
+        </div>
       </div>
     </section>
   )
