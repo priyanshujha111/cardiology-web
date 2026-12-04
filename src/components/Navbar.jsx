@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import LoginModal from './LoginModal'
-import SignUpModal from './SignUpModal'
 
 const LOGO_URL = 'https://medicalglobalacademy.com/wp-content/uploads/2026/08/logo_new.png'
 
@@ -36,24 +34,13 @@ function navLinkClass(solid) {
 const buttonBase =
   'inline-flex h-10 items-center justify-center rounded-full px-6 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a24a]'
 
-function Navbar() {
+// The enquiry modal lives in App (shared with the auto-popup); this only asks App to open it.
+function Navbar({ onEnquiryClick }) {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(() => window.scrollY > SCROLL_THRESHOLD)
   const [logoFailed, setLogoFailed] = useState(false)
-  const [loginOpen, setLoginOpen] = useState(false)
   const close = () => setOpen(false)
-  const closeLogin = useCallback(() => setLoginOpen(false), [])
-  const [signUpOpen, setSignUpOpen] = useState(false)
-  const closeSignUp = useCallback(() => setSignUpOpen(false), [])
-  const switchToSignUp = () => {
-    setLoginOpen(false)
-    setSignUpOpen(true)
-  }
-  const switchToLogin = () => {
-    setSignUpOpen(false)
-    setLoginOpen(true)
-  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD)
@@ -81,33 +68,17 @@ function Navbar() {
     </>
   )
 
-  const buttons = (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          close()
-          setLoginOpen(true)
-        }}
-        className={`${buttonBase} border ${
-          solid
-            ? 'border-slate-300 bg-white text-[#0a1428] hover:border-[#0a1428]'
-            : 'border-white/40 bg-transparent text-white hover:border-white hover:bg-white/10'
-        }`}
-      >
-        Login
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          close()
-          setSignUpOpen(true)
-        }}
-        className={`${buttonBase} border border-[#c9a24a] bg-[#c9a24a] text-[#0a1428] hover:border-[#d8b25a] hover:bg-[#d8b25a]`}
-      >
-        Sign Up
-      </button>
-    </>
+  const enquiryButton = (
+    <button
+      type="button"
+      onClick={() => {
+        close()
+        onEnquiryClick()
+      }}
+      className={`${buttonBase} border border-[#c9a24a] bg-[#c9a24a] text-[#0a1428] hover:border-[#d8b25a] hover:bg-[#d8b25a]`}
+    >
+      Enquiry Now
+    </button>
   )
 
   const specialtyLabel = SPECIALTY && (
@@ -172,7 +143,7 @@ function Navbar() {
 
         <nav className="hidden lg:flex items-center gap-8">{navItems}</nav>
 
-        <div className="hidden lg:flex items-center justify-end gap-3">{buttons}</div>
+        <div className="hidden lg:flex items-center justify-end gap-3">{enquiryButton}</div>
 
         <button
           type="button"
@@ -192,12 +163,10 @@ function Navbar() {
       {open && (
         <div className="lg:hidden border-t border-slate-200 bg-white px-4 pb-6 pt-4">
           <nav className="flex flex-col items-start gap-4">{navItems}</nav>
-          <div className="mt-6 flex flex-col gap-3">{buttons}</div>
+          <div className="mt-6 flex flex-col gap-3">{enquiryButton}</div>
         </div>
       )}
     </header>
-    <LoginModal open={loginOpen} onClose={closeLogin} onSwitchToSignUp={switchToSignUp} />
-    <SignUpModal open={signUpOpen} onClose={closeSignUp} onSwitchToLogin={switchToLogin} />
     </>
   )
 }

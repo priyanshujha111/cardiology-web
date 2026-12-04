@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
+import EnquiryModal from './components/EnquiryModal.jsx'
+import { useAutoEnquiryPopup } from './hooks/useAutoEnquiryPopup.js'
 import Breadcrumbs, { BreadcrumbProvider } from './components/Breadcrumbs.jsx'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
@@ -63,10 +65,16 @@ function CoursesRoute() {
 }
 
 function App() {
+  // One enquiry modal for the whole site: opened by the Navbar button or the auto-popup
+  const [enquiryOpen, setEnquiryOpen] = useState(false)
+  const openEnquiry = useCallback(() => setEnquiryOpen(true), [])
+  const closeEnquiry = useCallback(() => setEnquiryOpen(false), [])
+  useAutoEnquiryPopup({ paused: enquiryOpen, onShow: openEnquiry })
+
   return (
     <BreadcrumbProvider>
       <ScrollToTop />
-      <Navbar />
+      <Navbar onEnquiryClick={openEnquiry} />
       {/* Every page except Home; in normal flow below the sticky Navbar, so nothing overlaps */}
       <Breadcrumbs />
       <Routes>
@@ -85,6 +93,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />
+      <EnquiryModal open={enquiryOpen} onClose={closeEnquiry} />
     </BreadcrumbProvider>
   )
 }

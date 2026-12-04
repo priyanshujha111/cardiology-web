@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { EMAIL, EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF } from '../data/contactInfo.js'
 import { socialLinks } from '../data/socialLinks.js'
+import EnquiryForm from '../components/EnquiryForm.jsx'
 
 const serif = "font-['Playfair_Display',serif]"
 
@@ -10,8 +11,6 @@ const icons = {
     'M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z',
   mail: 'M3 5h18v14H3z M3 7l9 6 9-6',
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18z M12 7v5l3 2',
-  send: 'M22 2L11 13 M22 2l-7 20-4-9-9-4 20-7z',
-  check: 'M20 6L9 17l-5-5',
 }
 
 const contactMethods = [
@@ -30,39 +29,6 @@ const contactMethods = [
     icon: icons.mail,
   },
 ]
-
-const EMPTY_FORM = { name: '', email: '', phone: '', message: '' }
-
-function validate(values) {
-  const errors = {}
-  if (values.name.trim().length < 2) errors.name = 'Please enter your full name.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = 'Please enter a valid email address.'
-  }
-  const digits = values.phone.replace(/\D/g, '')
-  if (digits.length < 10 || digits.length > 15) {
-    errors.phone = 'Please enter a valid phone number (10–15 digits).'
-  }
-  if (values.message.trim().length < 10) {
-    errors.message = 'Please tell us a little more (at least 10 characters).'
-  }
-  return errors
-}
-
-// There is no enquiry API on the site yet, so the form opens the visitor's email
-// app with the message pre-filled to the support inbox. Swap this function for an
-// API call when a backend exists; the rest of the form stays the same.
-function sendEnquiry(values) {
-  const subject = `Website enquiry from ${values.name.trim()}`
-  const body = [
-    `Name: ${values.name.trim()}`,
-    `Email: ${values.email.trim()}`,
-    `Phone: ${values.phone.trim()}`,
-    '',
-    values.message.trim(),
-  ].join('\n')
-  window.location.href = `${EMAIL_HREF}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-}
 
 function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   return (
@@ -124,57 +90,7 @@ function BrandIcon({ path, color, className = 'h-5 w-5' }) {
   )
 }
 
-function Field({ id, label, error, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-[#0a1428]">
-        {label} <span className="text-[#b08a3a]" aria-hidden="true">*</span>
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-600">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
-
-const inputClass = (hasError) =>
-  `block w-full rounded-xl border bg-white px-4 py-3 text-base text-slate-800 placeholder:text-slate-400 transition-colors duration-200 focus:outline-none focus:ring-2 sm:text-sm ${
-    hasError
-      ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-      : 'border-slate-200 focus:border-[#c9a24a] focus:ring-[#c9a24a]/25'
-  }`
-
-function ContactForm() {
-  const [values, setValues] = useState(EMPTY_FORM)
-  const [errors, setErrors] = useState({})
-  const [sent, setSent] = useState(false)
-
-  const update = (e) => {
-    const { name, value } = e.target
-    setValues((v) => ({ ...v, [name]: value }))
-    // Clear a field's error as soon as the visitor starts fixing it
-    if (errors[name]) setErrors((errs) => ({ ...errs, [name]: undefined }))
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    const found = validate(values)
-    setErrors(found)
-    const firstInvalid = Object.keys(found)[0]
-    if (firstInvalid) {
-      document.getElementById(`contact-${firstInvalid}`)?.focus()
-      return
-    }
-    sendEnquiry(values)
-    setSent(true)
-    setValues(EMPTY_FORM)
-  }
-
-  const describedBy = (name) => (errors[name] ? `contact-${name}-error` : undefined)
-
+function ContactFormCard() {
   return (
     <div className="relative">
       {/* Gold glow behind the card, as on the About page */}
@@ -184,105 +100,14 @@ function ContactForm() {
       />
       <div className="relative rounded-[1.75rem] border border-[#c9a24a]/30 bg-white p-6 text-slate-800 shadow-[0_30px_70px_rgba(10,20,40,0.35)] sm:p-8 md:p-10">
         <h2 className={`${serif} text-2xl font-bold text-[#0a1428] md:text-3xl`}>
-          Send us a <span className="italic text-[#c9a24a]">message</span>
+          Send us an <span className="italic text-[#c9a24a]">enquiry</span>
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-500">
           Ask about a course, fees, eligibility or enrolment and our team will get back to you.
         </p>
-
-        {sent && (
-          <div
-            role="status"
-            className="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
-          >
-            <Icon path={icons.check} className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.4} />
-            <p>
-              Thank you! Your email app should now open with your message ready to send. If it
-              didn&apos;t, write to us at{' '}
-              <a href={EMAIL_HREF} className="font-semibold underline underline-offset-2">
-                {EMAIL}
-              </a>
-              .
-            </p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} noValidate className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <Field id="contact-name" label="Name" error={errors.name}>
-              <input
-                id="contact-name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                placeholder="Dr. Your Name"
-                value={values.name}
-                onChange={update}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={describedBy('name')}
-                className={inputClass(errors.name)}
-              />
-            </Field>
-          </div>
-          <Field id="contact-email" label="Email" error={errors.email}>
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              placeholder="you@example.com"
-              value={values.email}
-              onChange={update}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={describedBy('email')}
-              className={inputClass(errors.email)}
-            />
-          </Field>
-          <Field id="contact-phone" label="Phone" error={errors.phone}>
-            <input
-              id="contact-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              placeholder="+91 98765 43210"
-              value={values.phone}
-              onChange={update}
-              aria-invalid={Boolean(errors.phone)}
-              aria-describedby={describedBy('phone')}
-              className={inputClass(errors.phone)}
-            />
-          </Field>
-          <div className="sm:col-span-2">
-            <Field id="contact-message" label="Message" error={errors.message}>
-              <textarea
-                id="contact-message"
-                name="message"
-                rows={5}
-                placeholder="Which course are you interested in? Any questions?"
-                value={values.message}
-                onChange={update}
-                aria-invalid={Boolean(errors.message)}
-                aria-describedby={describedBy('message')}
-                className={`${inputClass(errors.message)} resize-y`}
-              />
-            </Field>
-          </div>
-          <div className="sm:col-span-2">
-            <button
-              type="submit"
-              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#c9a24a] px-8 text-sm font-semibold tracking-wide text-[#0a1428] shadow-[0_8px_24px_rgba(201,162,74,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#d8b25a] hover:shadow-[0_12px_34px_rgba(201,162,74,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a1428] focus-visible:ring-offset-2 sm:w-auto"
-            >
-              Submit
-              <Icon
-                path={icons.send}
-                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                strokeWidth={2}
-              />
-            </button>
-          </div>
-        </form>
+        <div className="mt-6">
+          <EnquiryForm layout="wide" />
+        </div>
       </div>
     </div>
   )
@@ -389,7 +214,7 @@ function Contact() {
           </div>
 
           <div className="motion-safe:animate-fade-up [animation-delay:200ms]">
-            <ContactForm />
+            <ContactFormCard />
           </div>
         </div>
       </section>
